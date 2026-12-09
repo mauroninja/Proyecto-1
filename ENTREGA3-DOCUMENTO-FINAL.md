@@ -86,6 +86,7 @@ El historial completo puede consultarse con `git log` o en la pestaña **Commits
 | `docker-compose.jenkins.yml` fallaba con *path not found* | Apuntaba a `./jenkins`, carpeta que no existía | Crear la carpeta `jenkins/` con `Dockerfile` y `plugins.txt` |
 | Las pruebas dejaban el puerto 3000 ocupado | `app.js` llamaba a `listen()` al importarse | Escuchar solo si `require.main === module` y exportar la app |
 | nginx devolvía 502 al arrancar | nginx arranca antes de que Node esté listo | Reintentos en `verificar-comunicacion.sh` y `HEALTHCHECK` en la app |
+| La prueba de punta a punta fallaba con `Connection refused` | Dentro del contenedor Alpine, `localhost` apunta a IPv6 (`::1`) y nginx solo escucha en IPv4 | Usar `http://127.0.0.1/` en `verificar-comunicacion.sh` y `codeship-steps.yml` |
 
 ### 4.2 Problemas frecuentes por herramienta
 

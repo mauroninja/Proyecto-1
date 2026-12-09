@@ -6,4 +6,4 @@
 - name: comunicacion-nginx-app
   service: nginx
   # Codeship enlaza los servicios por nombre, igual que la red de Docker Compose
-  command: sh -c "sleep 5 && wget -qO- http://app:3000/health && wget -qO- http://localhost/"
+  command: sh -c "sleep 5 && wget -qO- http://app:3000/health && wget -qO- http://127.0.0.1/"
