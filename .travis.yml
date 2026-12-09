@@ -1,0 +1,31 @@
+# Travis CI: pruebas de la app y verificacion de los contenedores en cada push.
+# Activar en https://app.travis-ci.com -> conectar GitHub -> activar el repositorio Proyecto-1.
+language: node_js
+node_js:
+  - "20"
+os: linux
+dist: jammy
+
+services:
+  - docker
+
+branches:
+  only:
+    - main
+
+cache: npm
+
+install:
+  - npm ci
+
+script:
+  # 1. Pruebas unitarias de la API
+  - npm test
+  # 2. Construir y levantar los dos contenedores
+  - docker compose version || (sudo apt-get update && sudo apt-get install -y docker-compose-plugin)
+  - docker compose up -d --build
+  # 3. Comprobar que nginx se comunica con la app
+  - sh scripts/verificar-comunicacion.sh
+
+after_script:
+  - docker compose down -v || true
