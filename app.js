@@ -17,6 +17,12 @@ app.get('/health', (req, res) => {
   res.json({ estado: 'ok' });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`App escuchando en el puerto ${PORT}`);
-});
+// Solo escucha el puerto si se ejecuta directamente (node app.js).
+// Así las pruebas pueden importar la app sin dejar el puerto ocupado.
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`App escuchando en el puerto ${PORT}`);
+  });
+}
+
+module.exports = app;

@@ -1,0 +1,18 @@
+# Codeship Pro: servicios (contenedores) que usa el pipeline.
+# Mismos contenedores que docker-compose.yml, mas uno para las pruebas.
+app:
+  build:
+    image: proyecto1/app
+    dockerfile: Dockerfile
+
+nginx:
+  build:
+    image: proyecto1/nginx
+    dockerfile: Dockerfile.nginx
+  depends_on:
+    - app
+
+tests:
+  build:
+    image: proyecto1/tests
+    dockerfile: Dockerfile.test

@@ -19,6 +19,14 @@ pipeline {
             }
         }
 
+        stage('Pruebas unitarias') {
+            steps {
+                // Las pruebas corren dentro de un contenedor de Node
+                sh 'docker build -f Dockerfile.test -t proyecto1-tests .'
+                sh 'docker run --rm proyecto1-tests'
+            }
+        }
+
         stage('Construir imagenes') {
             steps {
                 sh 'docker compose build'
@@ -35,19 +43,7 @@ pipeline {
         stage('Verificar comunicacion') {
             steps {
                 // nginx debe poder consultar a la app por su nombre de servicio
-                sh '''
-                    for i in 1 2 3 4 5 6 7 8 9 10; do
-                        if docker compose exec -T nginx wget -qO- http://app:3000/health; then
-                            echo ""
-                            echo "Comunicacion nginx -> app OK"
-                            exit 0
-                        fi
-                        echo "Intento $i fallido, reintentando en 3 s..."
-                        sleep 3
-                    done
-                    echo "nginx no pudo comunicarse con app"
-                    exit 1
-                '''
+                sh 'sh scripts/verificar-comunicacion.sh'
             }
         }
     }

@@ -1,10 +1,14 @@
 {
-  "name": "proyecto-docker-entrega1",
-  "version": "1.0.0",
-  "description": "Entrega 1 - Dos contenedores Docker comunicados: Node.js + Nginx",
+  "name": "proyecto-1-integracion-continua",
+  "version": "1.1.0",
+  "description": "Proyecto de software con integracion continua: Node.js + Nginx en Docker, Jenkins, Travis CI, Codeship y GitHub Actions",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "test": "node --test test/app.test.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "express": "^4.21.2"

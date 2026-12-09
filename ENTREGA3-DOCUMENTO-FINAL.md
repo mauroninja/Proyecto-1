@@ -113,8 +113,8 @@ CloudBees cerró los registros nuevos de Codeship y **retiró el servicio el 31 
 | Integrante | Responsabilidades |
 |---|---|
 | Andres Mauricio Torres | Programación de la API, contenedores Docker, configuración de Jenkins, Travis CI, Codeship y GitHub Actions, documentación |
-| Andres Mauricio Torres |  pruebas y evidencias de Jenkins)|
-| Andres Mauricio Torres |  documento final y sustentación) |
+| _(agregar integrante)_ | _(por ejemplo: pruebas y evidencias de Jenkins)_ |
+| _(agregar integrante)_ | _(por ejemplo: documento final y sustentación)_ |
 
 ---
 
@@ -128,7 +128,7 @@ CloudBees cerró los registros nuevos de Codeship y **retiró el servicio el 31 
 | Control | Total: plugins, agentes propios, red local | Limitado al entorno que ofrece | Limitado | Medio, con *runners* propios si se necesitan |
 | Integración con Docker | Mediante el socket del equipo | Servicio `docker` | Nativa | Docker preinstalado |
 
-**Opinión del grupo** :
+**Opinión del grupo** _(ajustar con sus propias palabras antes de entregar)_:
 
 - **Docker** fue la base de todo: al empaquetar la app y nginx en contenedores, los cuatro servidores de CI ejecutan exactamente el mismo entorno que el equipo local.
 - **Jenkins** es el más flexible y no depende de servicios externos, pero exige más trabajo de instalación y mantenimiento (permisos del socket de Docker, plugins, disparo con webhooks).

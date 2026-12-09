@@ -1,18 +1,13 @@
-# Proyecto Docker – Entrega 1
+# Proyecto 1 – Software con integración continua
 
 **Módulo:** Énfasis Profesional I (Integración Continua) – Politécnico Grancolombiano
-**Entrega:** 1 (Semana 3) – Construcción de dos contenedores Docker comunicados entre sí
+**Estado:** Entrega 3 (Semanas 7 y 8) – plataforma integrada con contenedores, Jenkins, Travis CI, Codeship y GitHub Actions
 
-## Descripción
-
-Este proyecto usa **Docker** para construir dos contenedores que se comunican entre sí:
-
-| Contenedor | Imagen base | Función | Puerto |
+| Entrega | Semana | Contenido | Dónde está |
 |---|---|---|---|
-| `app` | `node:20-alpine` | API sencilla hecha con Node.js y Express | 3000 (solo dentro de la red de Docker) |
-| `nginx` | `nginx:alpine` | Proxy inverso que recibe las peticiones y se las reenvía a `app` | 8080 (en tu PC) → 80 |
-
-Los dos contenedores están en la misma red de Docker (`red-proyecto`). Por eso nginx encuentra a la app por su nombre de servicio: `http://app:3000`.
+| 1 | 3 | Dos contenedores Docker comunicados (Node.js + Nginx) | `Dockerfile`, `Dockerfile.nginx`, `nginx.conf`, `docker-compose.yml` |
+| 2 | 5 | Jenkins como gestor de operaciones | `jenkins/`, `docker-compose.jenkins.yml`, `Jenkinsfile`, [ENTREGA2-JENKINS.md](ENTREGA2-JENKINS.md) |
+| 3 | 7–8 | Travis CI, Codeship, pruebas automáticas y documento final | `.travis.yml`, `codeship-*.yml`, `test/`, [ENTREGA3-DOCUMENTO-FINAL.md](ENTREGA3-DOCUMENTO-FINAL.md) |
 
 ## Arquitectura
 
@@ -24,56 +19,70 @@ Los dos contenedores están en la misma red de Docker (`red-proyecto`). Por eso 
 │  Contenedor      │ ───────────────► │  Contenedor      │
 │  nginx (:80)     │  http://app:3000 │  app Node (:3000)│
 └──────────────────┘                  └──────────────────┘
+
+ git push ──► GitHub ──┬──► GitHub Actions (.github/workflows/ci.yml)
+                       ├──► Travis CI      (.travis.yml)
+                       ├──► Codeship Pro   (codeship-services.yml, codeship-steps.yml)
+                       └──► Jenkins local  (Jenkinsfile, Poll SCM o webhook)
 ```
 
-## Estructura del proyecto
+Todos los servidores de integración continua ejecutan los mismos tres pasos:
+
+1. **Pruebas unitarias** de la API (`npm test`).
+2. **Construcción** de los dos contenedores.
+3. **Verificación** de que nginx se comunica con la app (`scripts/verificar-comunicacion.sh`).
+
+## Estructura
 
 ```
-proyecto-docker-entrega1/
-├── app.js               # Aplicación Node.js (Express)
-├── package.json         # Dependencias y script de inicio
-├── Dockerfile           # Imagen del contenedor de la app
-├── nginx.conf           # Configuración de nginx como proxy inverso
-├── Dockerfile.nginx     # Imagen del contenedor nginx
-├── docker-compose.yml   # Levanta los dos contenedores y la red
-├── .dockerignore
-└── README.md
+Proyecto-1/
+├── app.js                        # API Node.js (Express)
+├── package.json                  # Dependencias y scripts (start, test)
+├── test/app.test.js              # Pruebas automáticas (node:test)
+├── Dockerfile                    # Contenedor 1: app Node.js
+├── Dockerfile.nginx              # Contenedor 2: nginx proxy inverso
+├── Dockerfile.test               # Imagen para correr las pruebas (Jenkins, Codeship)
+├── nginx.conf
+├── docker-compose.yml            # Levanta app + nginx en la red red-proyecto
+├── scripts/verificar-comunicacion.sh
+├── jenkins/                      # Imagen de Jenkins con Docker CLI y plugins
+│   ├── Dockerfile
+│   └── plugins.txt
+├── docker-compose.jenkins.yml    # Levanta Jenkins en http://localhost:8081
+├── Jenkinsfile                   # Pipeline de Jenkins
+├── .travis.yml                   # Pipeline de Travis CI
+├── codeship-services.yml         # Codeship Pro: servicios
+├── codeship-steps.yml            # Codeship Pro: pasos
+├── .github/workflows/ci.yml      # Pipeline de GitHub Actions
+├── ENTREGA2-JENKINS.md
+└── ENTREGA3-DOCUMENTO-FINAL.md   # Historial, problemas, responsabilidades y opiniones
 ```
 
-## Requisitos
+## Cómo ejecutar
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y abierto
-- [Git](https://git-scm.com/downloads) instalado
-- Una cuenta en [GitHub](https://github.com)
+Requisitos: Docker Desktop, Git y (para las pruebas sin Docker) Node.js 20 o superior.
 
-## Cómo ejecutar el proyecto
-
-1. Clona el repositorio y entra a la carpeta:
-   ```bash
-   git clone https://github.com/TU_USUARIO/proyecto-docker-entrega1.git
-   cd proyecto-docker-entrega1
-   ```
-2. Construye y levanta los contenedores:
-   ```bash
-   docker compose up --build
-   ```
-3. Abre en el navegador: **http://localhost:8080**
-
-Deberías ver una respuesta como esta:
-```json
-{
-  "mensaje": "Hola desde el contenedor de la aplicación Node.js",
-  "contenedor": "a1b2c3d4e5f6",
-  "fecha": "2026-11-11T20:13:52.568Z"
-}
-```
-
-Para detener los contenedores, presiona `Ctrl + C`, o ejecuta:
 ```bash
-docker compose down
+git clone https://github.com/mauroninja/Proyecto-1.git
+cd Proyecto-1
+docker compose up --build
 ```
 
-## Verificar la comunicación entre contenedores
+Abrir **http://localhost:8080** y **http://localhost:8080/health**. Para detener: `docker compose down`.
+
+### Pruebas
+
+```bash
+npm install
+npm test
+```
+
+### Verificar la comunicación entre contenedores
+
+```bash
+docker compose up -d --build
+sh scripts/verificar-comunicacion.sh
+```
 
 | Prueba | Comando | Resultado esperado |
 |---|---|---|
@@ -89,52 +98,19 @@ docker compose down
 | `GET /` | Mensaje de saludo, nombre del contenedor y fecha |
 | `GET /health` | Estado de la aplicación |
 
----
+## Integración continua
 
-## Cómo subir el proyecto a GitHub
+| Herramienta | Archivo | Cómo activarla |
+|---|---|---|
+| GitHub Actions | `.github/workflows/ci.yml` | Automática en cada push a `main` (pestaña **Actions**) |
+| Jenkins | `Jenkinsfile` | Ver [ENTREGA2-JENKINS.md](ENTREGA2-JENKINS.md) |
+| Travis CI | `.travis.yml` | https://app.travis-ci.com → *Sign in with GitHub* → activar `Proyecto-1` |
+| Codeship Pro | `codeship-services.yml`, `codeship-steps.yml` | Ver nota en el documento final: CloudBees retiró Codeship el 31 de enero de 2026 |
 
-### 1. Crear el repositorio en GitHub
-1. Entra a https://github.com e inicia sesión.
-2. Haz clic en **New** (o en el botón **+** → **New repository**).
-3. En **Repository name** escribe: `proyecto-docker-entrega1`.
-4. Déjalo como **Public**, para que el docente pueda verlo.
-5. **No** marques "Add a README file", porque el proyecto ya tiene uno.
-6. Haz clic en **Create repository**.
-
-### 2. Configurar Git (solo la primera vez)
-```bash
-git config --global user.name "Tu Nombre"
-git config --global user.email "tu_correo@ejemplo.com"
-```
-
-### 3. Subir los archivos
-Abre una terminal (PowerShell o Git Bash) dentro de la carpeta del proyecto:
-```bash
-cd C:\Users\TU_USUARIO\Documents\proyecto-docker-entrega1
-
-git init
-git add .
-git commit -m "Entrega 1: contenedores Node.js y Nginx comunicados con Docker"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/proyecto-docker-entrega1.git
-git push -u origin main
-```
-> Cambia `TU_USUARIO` por tu usuario de GitHub. La primera vez que hagas `git push`, Windows abrirá una ventana para iniciar sesión en GitHub.
-
-### 4. Subir cambios después
-```bash
-git add .
-git commit -m "Descripción del cambio"
-git push
-```
-
-### 5. Agregar a los compañeros del grupo
-En el repositorio, ve a **Settings** → **Collaborators** → **Add people** y escribe el usuario de GitHub de cada integrante.
-
----
+Detalles, historial de cambios y solución de problemas en [ENTREGA3-DOCUMENTO-FINAL.md](ENTREGA3-DOCUMENTO-FINAL.md).
 
 ## Integrantes
 
 | Nombre | Rol |
 |---|---|
-| Nombre Andres Mauricio Torres | Programador |
+| Andres Mauricio Torres | Programador |

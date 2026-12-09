@@ -1,0 +1,11 @@
+# Imagen para ejecutar las pruebas automaticas (npm test) dentro de un contenedor.
+# La usan Jenkins y Codeship; Travis CI y GitHub Actions corren npm test directamente.
+FROM node:20-alpine
+
+WORKDIR /usr/src/app
+COPY package*.json ./
+RUN npm install
+COPY app.js ./
+COPY test ./test
+
+CMD ["npm", "test"]

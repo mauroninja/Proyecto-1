@@ -1,20 +1,19 @@
-# Jenkins con Docker CLI y plugin Compose para poder construir
-# y levantar los contenedores del proyecto desde el pipeline.
-FROM jenkins/jenkins:lts-jdk17
+# Contenedor 1: aplicacion Node.js (Express)
+FROM node:20-alpine
 
-USER root
+WORKDIR /usr/src/app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
-    && install -m 0755 -d /etc/apt/keyrings \
-    && curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc \
-    && chmod a+r /etc/apt/keyrings/docker.asc \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin \
-    && rm -rf /var/lib/apt/lists/*
+# Primero las dependencias, para aprovechar la cache de Docker
+COPY package*.json ./
+RUN npm install --omit=dev
 
-COPY plugins.txt /usr/share/jenkins/ref/plugins.txt
-RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt
+COPY app.js ./
 
-# Se queda como root para poder usar el socket de Docker del equipo (entorno academico).
+ENV PORT=3000
+EXPOSE 3000
+
+# Docker marca el contenedor como "healthy" cuando /health responde
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
+  CMD wget -qO- http://localhost:3000/health || exit 1
+
+CMD ["node", "app.js"]
