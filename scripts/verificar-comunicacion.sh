@@ -26,6 +26,6 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
 done
 
 # Prueba de punta a punta: desde fuera hacia nginx (puerto 8080), que reenvia a la app
-RESPUESTA=$($DC exec -T nginx wget -qO- http://localhost/)
+RESPUESTA=$($DC exec -T nginx wget -qO- http://127.0.0.1/)
 echo "$RESPUESTA"
 echo "$RESPUESTA" | grep -q "Hola desde el contenedor" && echo "Prueba de punta a punta OK"
