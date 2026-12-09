@@ -3,6 +3,7 @@
 **Módulo:** Énfasis Profesional I (Integración Continua) – Politécnico Grancolombiano
 **Proyecto:** Proyecto de software basado en herramientas de integración continua
 **Repositorio:** https://github.com/mauroninja/Proyecto-1
+**Fecha:** 9 de diciembre de 2026
 
 ---
 
@@ -18,7 +19,7 @@ La plataforma es una API Node.js (Express) publicada detrás de un proxy inverso
 |---|---|---|---|
 | Docker / Docker Compose | Contenedores | `Dockerfile`, `Dockerfile.nginx`, `docker-compose.yml` | Equipo local y servidores de CI |
 | Jenkins | CI autoalojado | `jenkins/`, `docker-compose.jenkins.yml`, `Jenkinsfile` | Contenedor local (http://localhost:8081) |
-| Travis CI | CI en la nube | `.travis.yml` | travis-ci.com |
+| Travis CI | CI en la nube | `.travis.yml` | travis-ci.com (de pago, ver 4.4) |
 | Codeship Pro | CI en la nube basado en Docker | `codeship-services.yml`, `codeship-steps.yml` | CloudBees (servicio retirado, ver 4.3) |
 | GitHub Actions | CI en la nube | `.github/workflows/ci.yml` | GitHub |
 
@@ -63,10 +64,11 @@ El historial completo puede consultarse con `git log` o en la pestaña **Commits
 - Entorno Ubuntu Jammy con Node.js 20 y el servicio `docker`.
 - Pasos: `npm ci` → `npm test` → `docker compose up -d --build` → `scripts/verificar-comunicacion.sh` → `docker compose down`.
 - Activación: entrar a https://app.travis-ci.com con la cuenta de GitHub, autorizar la aplicación y activar el repositorio `Proyecto-1`. Cada push a `main` lanza una ejecución.
+- Estado en este proyecto: la configuración está completa en el repositorio, pero no se activó en travis-ci.com porque el servicio exige un plan de pago (ver 4.4).
 
 ### 3.4 Codeship Pro
 - `codeship-services.yml` define los servicios `app`, `nginx` (depende de `app`) y `tests`.
-- `codeship-steps.yml` define dos pasos: `pruebas-unitarias` (en `tests`) y `comunicacion-nginx-app` (desde `nginx` consulta `http://app:3000/health` y `http://localhost/`).
+- `codeship-steps.yml` define dos pasos: `pruebas-unitarias` (en `tests`) y `comunicacion-nginx-app` (desde `nginx` consulta `http://app:3000/health` y `http://127.0.0.1/`).
 - Estos archivos también se pueden ejecutar localmente con la herramienta `jet` de Codeship (`jet steps`).
 
 ### 3.5 GitHub Actions
@@ -107,6 +109,25 @@ El historial completo puede consultarse con `git log` o en la pestaña **Commits
 
 CloudBees cerró los registros nuevos de Codeship y **retiró el servicio el 31 de enero de 2026**, recomendando migrar a CloudBees Unify. Por eso no es posible conectar este repositorio a Codeship en vivo. Para cumplir con el requisito se dejaron en el repositorio los archivos de configuración de Codeship Pro (`codeship-services.yml` y `codeship-steps.yml`), escritos con la misma lógica que los demás pipelines, y la verificación equivalente en la nube se realiza con **GitHub Actions**, que es gratuito para repositorios públicos.
 
+### 4.4 Nota sobre Travis CI
+
+Al intentar activar el repositorio en https://app.travis-ci.com, el servicio solicitó un **plan de pago**. Travis CI ya no ofrece un plan gratuito permanente: solo un periodo de prueba, créditos para proyectos de código abierto que se solicitan a soporte y el beneficio del GitHub Student Developer Pack, que requiere una verificación de estudiante que puede tardar varios días. Como el proyecto es académico y no cuenta con presupuesto, el grupo decidió **no contratar el plan** y proceder así:
+
+1. **La configuración de Travis CI está completa** en el archivo `.travis.yml` del repositorio (sección 3.3). Basta con activar el repositorio en travis-ci.com, con una cuenta que tenga créditos, para que se ejecute sin cambios.
+2. **Los mismos pasos se ejecutan gratis en GitHub Actions** (`.github/workflows/ci.yml`): instalar dependencias, `npm test`, construir y levantar los contenedores, y ejecutar `scripts/verificar-comunicacion.sh`. Ambos pipelines usan el mismo script de verificación, así que el resultado en verde de GitHub Actions demuestra que la lógica del pipeline de Travis es correcta.
+3. **Evidencia:** la pestaña **Actions** del repositorio muestra el flujo **CI** completado con éxito (pruebas unitarias, contenedores comunicados e imagen de Jenkins).
+
+| Paso | Travis CI (`.travis.yml`) | GitHub Actions (`ci.yml`) |
+|---|---|---|
+| Entorno | Ubuntu, Node.js 20, servicio Docker | Ubuntu, Node.js 20, Docker preinstalado |
+| Dependencias | `npm ci` | `npm ci` |
+| Pruebas unitarias | `npm test` | `npm test` |
+| Contenedores | `docker compose up -d --build` | `docker compose up -d --build` |
+| Verificación | `sh scripts/verificar-comunicacion.sh` | `sh scripts/verificar-comunicacion.sh` |
+| Limpieza | `docker compose down -v` | `docker compose down -v` |
+
+Se solicita al docente tener en cuenta esta situación al evaluar la integración con Travis CI y Codeship: ambas configuraciones se entregan completas, y su funcionamiento se comprobó con GitHub Actions, una herramienta equivalente y gratuita.
+
 ---
 
 ## 5. Responsabilidades
@@ -146,6 +167,6 @@ Guardar capturas en `docs/evidencias/`:
 1. `docker ps` con los contenedores `app` y `nginx` corriendo.
 2. Navegador en http://localhost:8080 y http://localhost:8080/health.
 3. Jenkins: pipeline `proyecto1-ci` en verde y *Console Output* con "Comunicacion nginx -> app OK".
-4. Travis CI: ejecución en verde del repositorio `Proyecto-1`.
+4. Travis CI: el archivo `.travis.yml` en el repositorio y la pantalla de travis-ci.com que solicita el pago (ver 4.4).
 5. GitHub Actions: ejecución del flujo **CI** con los tres trabajos en verde.
 6. `npm test` con `# pass 3`.
